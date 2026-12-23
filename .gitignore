@@ -7,3 +7,7 @@
 # Editor and operating-system metadata
 *.swp
 *.swo
+
+# Private project documentation
+/PROJECT-HANDOFF.md
+/README.txt
