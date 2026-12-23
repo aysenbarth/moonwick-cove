@@ -1645,8 +1645,16 @@ $('stir').onclick=()=>{
  const free=S.b.map((x,i)=>x?-1:i).filter(i=>i>=0);
  if(!free.length)return say('The board is full. Merge something or give an item to the well.');
  const i=free[rnd(free.length)];
- S.b[i]=[Math.random()<.4?S.orders[rnd(3)].f:S.act[rnd(3)],S.lvl];
- if(!S.act.includes(S.b[i][0]))S.b[i][0]=S.act[rnd(3)];
+ const requested=Math.random()<.4?S.orders[rnd(3)].f:S.act[rnd(3)];
+ const f=S.act.includes(requested)?requested:S.act[rnd(3)];
+ let tier=S.lvl;
+ for(let t=0;t<=S.lvl;t++){
+   if(!S.seen[f+'-'+t]){
+     tier=t;
+     break;
+   }
+ }
+ S.b[i]=[f,tier];
  draw(i);
 };
 const endUndo=()=>{lastWell=null;$('undo').disabled=true;clearTimeout(window._wellUndo)};

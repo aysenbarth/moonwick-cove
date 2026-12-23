@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'moonwick-cove-pwa-v1';
+const CACHE_NAME = 'moonwick-cove-pwa-v2';
 const CACHE_PREFIX = 'moonwick-cove-pwa-';
 
 const APP_ROOT = '/moonwick-cove/';
