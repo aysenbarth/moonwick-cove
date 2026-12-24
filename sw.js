@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'moonwick-cove-pwa-v2';
+const CACHE_NAME = 'moonwick-cove-pwa-v3';
 const CACHE_PREFIX = 'moonwick-cove-pwa-';
 
 const APP_ROOT = '/moonwick-cove/';
@@ -150,7 +150,15 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        return await fetch(request);
+        const response = await fetch(request);
+
+        // Offline-Kopie bei jedem erfolgreichen Online-Start erneuern.
+        if (response.ok && (url.pathname === APP_ROOT || url.pathname === APP_ROOT + 'index.html')) {
+          const copy = response.clone();
+          event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(APP_ROOT, copy)));
+        }
+
+        return response;
       } catch (error) {
         const cache = await caches.open(CACHE_NAME);
         return (await cache.match('/moonwick-cove/')) ||

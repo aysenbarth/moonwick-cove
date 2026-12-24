@@ -350,6 +350,7 @@ body{min-width:320px;overflow-x:hidden;padding-bottom:calc(68px + env(safe-area-
 main{width:100%;max-width:520px;min-height:100svh;box-sizing:border-box;padding:8px 12px calc(84px + env(safe-area-inset-bottom,0px));gap:10px}
 .app-screen{width:100%;min-width:0;display:flex;flex-direction:column;gap:10px}
 .app-screen[hidden]{display:none!important}
+#grimoire-screen [hidden]{display:none!important}
 .worktable-topline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid rgba(201,184,139,.28);border-radius:13px;background:linear-gradient(120deg,rgba(43,65,48,.94),rgba(31,28,47,.96));box-shadow:0 5px 20px #0004}
 .worktable-brand{display:flex;align-items:center;gap:9px;color:#eadbb8;font:600 17px/1.2 "Moonwick Display",Georgia,serif;min-width:0}
 .mini-wisp{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;color:#e9c66c;background:radial-gradient(circle,#557d50 0,#294533 65%,#20352b 100%);box-shadow:0 0 13px #8da77a66}
@@ -729,9 +730,9 @@ main > .app-screen { margin-bottom:calc(62px + env(safe-area-inset-bottom,0px));
       <div class="dedication-ornament" aria-hidden="true">✧　☾　✧</div>
       <p class="dedication-kicker">The last page</p>
       <h2 id="dedication-title">For my princess, my chaos-witch, my love.</h2>
-      <p class="dedication-whisper">May you find calm in the cove, fight your fears, enjoy little pleasures and be as amazing as you are</p>
+      <p class="dedication-whisper">May you find calm in the cove, fight your fears, enjoy little pleasures and be as amazing as you are.</p>
       <div class="dedication-rule" aria-hidden="true"><span>❧</span></div>
-      <p class="dedication-message">Thank you for enriching my life. For supporting me through hard times, through challenges and making me excell in my strenghts. Your belief and your love are the most powerful spells you&#x27;ve ever cast. I hope this little coce can bring you joy, distraction and a lovely time, whenever you enter it.</p>
+      <p class="dedication-message">Thank you for enriching my life. For supporting me through hard times, through challenges and making me excel in my strengths. Your belief and your love are the most powerful spells you&#x27;ve ever cast. I hope this little cove can bring you joy, distraction and a lovely time, whenever you enter it.</p>
       <p class="dedication-closing">May our love ever flourish and blossom.</p>
       <p class="dedication-signature">Your Hubby, Pookie, Pawpaw, Daddy. I love you!</p>
       <div class="dedication-foot-ornament" aria-hidden="true">✦</div>
@@ -1597,7 +1598,7 @@ function neighbourProfile(a){
     <button class="neighbour-open" type="button" data-neighbours-back>Back to all neighbours</button>
   </div>`);
 }
-function tap(b){sel=sel==b||!S.b[b]?null:b;if(sel!==null)say(F[S.b[b][0]][3][S.b[b][1]]);draw()}
+function tap(b){if(sel!==null&&isMatch(sel,b))return move(sel,b);sel=sel==b||!S.b[b]?null:b;if(sel!==null)say(F[S.b[b][0]][3][S.b[b][1]]);draw()}
 function showDrag(i,x,y){
   const item=S.b[i];if(!item)return;
   const el=$('drag');
@@ -1647,12 +1648,17 @@ $('stir').onclick=()=>{
  const i=free[rnd(free.length)];
  const requested=Math.random()<.4?S.orders[rnd(3)].f:S.act[rnd(3)];
  const f=S.act.includes(requested)?requested:S.act[rnd(3)];
- let tier=S.lvl;
- for(let t=0;t<=S.lvl;t++){
-   if(!S.seen[f+'-'+t]){
-     tier=t;
-     break;
-   }
+ // Below the cauldron's tier: first drop the partner a lonely piece is waiting for
+ // (counting the merges already possible), then introduce the lowest unseen tier.
+ let tier=-1,carry=0;
+ for(let t=0;t<S.lvl&&tier<0;t++){
+   const n=S.b.filter(x=>x&&x[0]===f&&x[1]===t).length+carry;
+   if(n%2)tier=t;
+   carry=Math.floor(n/2);
+ }
+ if(tier<0){
+   tier=0;
+   while(tier<S.lvl&&S.seen[f+'-'+tier])tier++;
  }
  S.b[i]=[f,tier];
  draw(i);
@@ -2056,7 +2062,7 @@ $('dedication-open').addEventListener('click',()=>{
   $('grimoire-screen').querySelector('.grimoire-destinations').hidden=true;
   $('grimoire-screen').querySelector('.dedication-entry').hidden=true;
   $('dedication-page').hidden=false;
-  window.scrollTo({top:0,behavior:'instant'});
+  $('grimoire-screen').scrollTop=0;
 });
 $('dedication-back').addEventListener('click',()=>{
   $('dedication-page').hidden=true;
@@ -2069,7 +2075,7 @@ $('dedication-back').addEventListener('click',()=>{
   $('grimoire-screen').querySelector('.grimoire-section-heading').hidden=false;
   $('grimoire-screen').querySelector('.grimoire-destinations').hidden=false;
   $('grimoire-screen').querySelector('.dedication-entry').hidden=false;
-  window.scrollTo({top:0,behavior:'instant'});
+  $('grimoire-screen').scrollTop=0;
 });
 
 </script>
